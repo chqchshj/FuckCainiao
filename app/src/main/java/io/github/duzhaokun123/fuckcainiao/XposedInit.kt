@@ -1,240 +1,68 @@
 package io.github.duzhaokun123.fuckcainiao
 
-import android.app.Activity
-import android.app.AlertDialog
-import android.app.AndroidAppHelper
-import android.content.Intent
-import android.graphics.Color
-import android.net.Uri
-import android.os.Build
-import android.view.View
-import android.widget.LinearLayout
+import android.app.Application
 import com.github.kyuubiran.ezxhelper.init.EzXHelperInit
-import com.github.kyuubiran.ezxhelper.utils.Log
-import com.github.kyuubiran.ezxhelper.utils.findAllMethods
-import com.github.kyuubiran.ezxhelper.utils.findField
 import com.github.kyuubiran.ezxhelper.utils.findMethod
-import com.github.kyuubiran.ezxhelper.utils.getIdByName
-import com.github.kyuubiran.ezxhelper.utils.getObjectAs
-import com.github.kyuubiran.ezxhelper.utils.getObjectOrNull
 import com.github.kyuubiran.ezxhelper.utils.hookAfter
-import com.github.kyuubiran.ezxhelper.utils.hookBefore
-import com.github.kyuubiran.ezxhelper.utils.hookReturnConstant
-import com.github.kyuubiran.ezxhelper.utils.invokeMethod
-import com.github.kyuubiran.ezxhelper.utils.invokeMethodAs
-import com.github.kyuubiran.ezxhelper.utils.invokeMethodAutoAs
 import com.github.kyuubiran.ezxhelper.utils.loadClass
-import com.github.kyuubiran.ezxhelper.utils.loadClassOrNull
-import com.github.kyuubiran.ezxhelper.utils.paramCount
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.callbacks.XC_LoadPackage
-import java.io.File
+import io.github.duzhaokun123.fuckcainiao.core.Cfg
+import io.github.duzhaokun123.fuckcainiao.core.Hooks
+import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.duzhaokun123.fuckcainiao.features.FeedsFeature
+import io.github.duzhaokun123.fuckcainiao.features.HeaderFeature
+import io.github.duzhaokun123.fuckcainiao.features.HomeTabsFeature
+import io.github.duzhaokun123.fuckcainiao.features.LogisticsFeature
+import io.github.duzhaokun123.fuckcainiao.features.MineFeature
+import io.github.duzhaokun123.fuckcainiao.features.PackageListFeature
+import io.github.duzhaokun123.fuckcainiao.features.SectionsFeature
+import io.github.duzhaokun123.fuckcainiao.features.SplashFeature
 
 class XposedInit : IXposedHookLoadPackage, IXposedHookZygoteInit {
+
     companion object {
-        const val TAG = "FuckCainiao"
-        const val URL_ABOUT_FUCK_CAINIAO = "guoguo://go/about_fuck_cainiao"
+        private const val PKG_CAINIAO = "com.cainiao.wireless"
+        private const val CLS_APPLICATION = "android.app.Application"
     }
 
-    @Suppress("UNCHECKED_CAST")
+    @Volatile
+    private var installed = false
+
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        if (lpparam.packageName != "com.cainiao.wireless") return
+        if (lpparam.packageName != PKG_CAINIAO) return
+
         EzXHelperInit.initHandleLoadPackage(lpparam)
-        EzXHelperInit.setLogTag(TAG)
+        EzXHelperInit.setLogTag(Logx.TAG)
 
-        loadClass("com.cainiao.wireless.homepage.view.activity.HomePageActivity")
-            .findMethod { name == "onCreate" && parameterTypes.size == 1 }
-            .hookAfter {
-                val activity = it.thisObject as Activity
-                activity.findViewById<LinearLayout>(getIdByName("ll_navigation_tab_layout", activity))
-                    .apply {
-                        getChildAt(1).visibility = View.GONE
-                        getChildAt(2).visibility = View.GONE
-                        getChildAt(3).visibility = View.GONE
-                    }
-                activity.window.apply {
-                    navigationBarColor = Color.rgb(0x1a, 0x1a, 0x1a)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        navigationBarDividerColor = Color.rgb(0x1a, 0x1a, 0x1a)
-                    }
-                }
-            }
+        // 等 Application.onCreate 再装 hook：
+        //   1) 这时 AndroidAppHelper.currentApplication() 可用，配置文件读得到、默认配置写得进去
+        //   2) Application.onCreate 早于任何 Activity.onCreate，业务类都还没开始跑，装 hook 不会晚
+        loadClass(CLS_APPLICATION)
+            .findMethod { name == "onCreate" && parameterTypes.isEmpty() }
+            .hookAfter { installAll(lpparam.processName) }
+    }
 
-        loadClass("com.cainiao.wireless.cubex.mvvm.view.CubeXLinearLayoutFragment")
-            .findMethod { name == "setEmpty" }
-            .hookBefore {
-                val jsonArray = it.args[1] as MutableList<*>
-//            File(AndroidAppHelper.currentApplication().externalCacheDir, "cubex.json").writeText(jsonArray.toString())
-                for (i in jsonArray.size - 1 downTo 1) {
-                    jsonArray.removeAt(i)
-                }
-            }
+    private fun installAll(processName: String) {
+        if (installed) return
+        installed = true
 
-        val class_LdAdsCommonEntity = loadClass("com.taobao.cainiao.logistic.response.model.LdAdsCommonEntity")
-        loadClass("com.taobao.cainiao.logistic.ui.view.component.LogisticDetailBannerView")
-            .findAllMethods {
-                parameterTypes.size == 1 && parameterTypes[0] == class_LdAdsCommonEntity
-            }.hookBefore {
-                it.args[0] = null
-            }
+        Logx.enabled = Cfg.bool("log", true)
+        Logx.i("FuckCainiao ${AboutEntry.versionText()} -> $processName")
 
-        val class_WelcomeActivity = loadClass("com.cainiao.wireless.homepage.view.activity.WelcomeActivity")
-        class_WelcomeActivity.findAllMethods { name == "onCreate" }
-            .hookBefore {
-                val activity = it.thisObject as Activity
-                if (activity.intent.getBooleanExtra("isHotLaunch", false)) {
-                    activity.finish()
-                }
-            }
+        // 每个 feature 独立容错：某个类改名只会让对应 feature 失效，不会连累其它 hook
+        HomeTabsFeature.install()
+        FeedsFeature.install()
+        HeaderFeature.install()
+        PackageListFeature.install()
+        SectionsFeature.install()
+        MineFeature.install()
+        LogisticsFeature.install()
+        SplashFeature.install()
+        AboutEntry.install()
 
-        class_WelcomeActivity.findAllMethods { name == "requestMamaAndRtbSplash" }
-            .hookReturnConstant(false)
-
-//        val class_OnFetchTabListener = loadClass("com.cainiao.wireless.recommend.CNRecommendView\$OnFetchTabListener")
-        loadClass("com.cainiao.wireless.recommend.CNRecommendView")
-            .findMethod { name == "initView" }
-            .hookBefore {
-                (it.thisObject as View).visibility = View.GONE
-            }
-
-        loadClass("com.taobao.cainiao.logistic.ui.newview.LogisticDetailTemplateFragment")
-            .findMethod { name == "updateAdsInfo" }
-            .hookAfter {
-                it.thisObject.getObjectAs<View>("mLogisticRedPacketViewStub").visibility = View.GONE
-            }
-
-        loadClassOrNull("com.cainiao.wireless.homepage.v9.HomeHeaderSection")
-            ?.findMethod { name == "processHeaderData" }
-            ?.hookAfter {
-                val dataArray = it.args[0] // com.alibaba.fastjson.JSONArray
-                val size = dataArray.invokeMethodAutoAs<Int>("size")!!
-                for (i in (size - 1) downTo 1) {
-                    dataArray.invokeMethodAutoAs<Any>("remove", i)
-                }
-
-                    val data0 = dataArray.invokeMethodAutoAs<Any>("get", 0)!!
-                    Log.d("HomeHeaderSection header data0: $data0")
-               val bizData = data0.invokeMethodAutoAs<Any>("get", "bizData")!!
-                val items =   bizData.invokeMethodAutoAs<Any>("get", "items")!!
-                        for (i in 0..<items.invokeMethodAutoAs<Int>("size")!!) {
-                            val itme = items.invokeMethodAutoAs<Any>("get", i)!!
-                            val key = itme.invokeMethodAutoAs<Any>("get", "key")!!
-                            if (key == "exchange_old_things") {
-                                Log.d("remove exchange_old_things item: $itme")
-                                items.invokeMethodAutoAs<Any>("remove", i)
-                                break
-                            }
-                        }
-
-            }
-
-        loadClassOrNull("com.cainiao.wireless.homepage.view.widget.PackageTimeLineDecorateView")
-            ?.findMethod { name == "setData" }
-            ?.hookBefore {
-                val data = it.args[0] ?: return@hookBefore
-                if (data.getObjectOrNull("tagIconList") != null) {
-                    data.javaClass.findField { name == "tagIconList" }.set(data, arrayListOf<Any>())
-                }
-            }
-
-        loadClass("com.cainiao.wireless.homepage.view.widget.bottom.NewBottomFloatBanner")
-            .findMethod { name == "init" }
-            .hookBefore {
-                Log.d("NewBottomFloatBanner init")
-                it.result = null
-            }
-
-        loadClass("com.cainiao.wireless.cubex.mvvm.adapter.DXRecyclerViewAdapter")
-            .findMethod { name == "setData" }
-            .hookBefore {
-                val data = it.args[0] as MutableList<Any>
-                data.removeIf { i ->
-                    // 我的-休闲娱乐
-                    i.toString().contains("\"group_id\":\"entertainment\"") ||
-                            // 我的底部banner
-                            i.toString().contains("\"group_type\":\"bottom_place_holder\"")
-                }
-                val last = data.last() as Map<String, Any>
-                val template = last["template"] as? Map<String, Any> ?: return@hookBefore
-                val name = template["name"] as? String ?: return@hookBefore
-                if (name == "guoguo_new_my_settings_quit") {
-                    val guoguo_new_my_settings_item = data.get(data.size - 4)
-                    Log.d("$guoguo_new_my_settings_item")
-                    val aboutFuckCainiao = guoguo_new_my_settings_item.invokeMethod("clone")!!.apply {
-                        this as MutableMap<String, Any>
-                        this["adUtArgs"] = "xxx" // 改这么多也许没必要 但是它工作
-                        this["utLdArgs"] = "xxx"
-                        this["id"] = "114514"
-                        this["materialId"] = "114514"
-                        this["pitId"] = "114514"
-                        this["materialContentMapper"] = this["materialContentMapper"]!!.invokeMethod("clone")!!
-                        (this["materialContentMapper"] as MutableMap<String, Any>).apply {
-                            this["hasGroupHeader"] = ""
-                            this["groupTitle"] = ""
-                            this["title"] = "关于 FuckCainiao"
-                            this["title_right"] = "版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-                            this["type"] = "normal"
-                            this["jumpUrl"] = URL_ABOUT_FUCK_CAINIAO
-                        }
-                    }
-                    data.add(data.size - 1, aboutFuckCainiao)
-                    Log.d("final aboutCainiao\n$aboutFuckCainiao")
-                }
-            }
-
-        Activity::class.java
-            .findMethod { name == "startActivity" && paramCount == 2}
-            .hookBefore {
-//                Log.d("${it.args[0]}")
-                val intent = it.args[0] as Intent
-                if (intent.dataString?.startsWith(URL_ABOUT_FUCK_CAINIAO) == true) {
-                    val activity = it.thisObject as Activity
-                    AlertDialog.Builder(activity)
-                        .setTitle("关于 FuckCainiao")
-                        .setMessage("""
-                            版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})
-                        """.trimIndent())
-                        .setNegativeButton(android.R.string.cancel) { _, _ ->
-                            activity.finish()
-                        }
-                        .setPositiveButton("捐赠") { _, _ ->
-                            activity.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                                data = Uri.parse("https://duzhaokun123.github.io/donate/")
-                            })
-                            activity.finish()
-                        }.setOnCancelListener {
-                            activity.finish()
-                        }
-                        .show()
-                }
-            }
-
-        loadClassOrNull("com.taobao.cainiao.logistic.ui.view.component.LogisticDetailTANX_BannerView")
-            ?.findMethod { paramCount == 1 && parameterTypes[0] == class_LdAdsCommonEntity }
-            ?.hookBefore {
-                Log.d("LogisticDetailTANX_BannerView hook")
-                it.args[0] = null
-            }
-
-        loadClassOrNull("com.cainiao.wireless.homepage.v9.GuideAdsSection")
-            ?.findMethod { name == "getBizDataCount" }
-            ?.hookBefore {
-//                Log.d("GuideAdsSection getBizDataCount hook")
-                it.result = 0
-            }
-
-        loadClassOrNull("com.cainiao.wireless.homepage.v9.PackageListSection")
-            ?.findMethod { name == "bindPackageListData" }
-            ?.hookBefore {
-                val data = it.args[0] as MutableList<*>
-//                data.forEach {
-//                    Log.d("${it?.dump()}")
-//                }
-                data.removeAll {
-                    it?.getObjectAs<String>("bizzType") == "PKG_ACTION_CARD"
-                }
-            }
+        Logx.i("install done: ${Hooks.okCount()}/${Hooks.totalCount()}\n${Hooks.report()}")
     }
 
     override fun initZygote(startupParam: IXposedHookZygoteInit.StartupParam) {
