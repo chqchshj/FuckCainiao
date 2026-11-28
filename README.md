@@ -5,9 +5,38 @@
 本仓库是 [duzhaokun123/FuckCainiao](https://github.com/duzhaokun123/FuckCainiao) 的维护分支（fork）。
 上游从 0.2.1（菜鸟 8.10.825）之后没有继续跟进，这里按当前菜鸟版本重新对齐并修掉了若干布局问题。
 
-- 当前版本：**0.3.1**（versionCode 11）
+- 当前版本：**0.3.2**（versionCode 12）
 - 对齐样本：菜鸟 **8.10.904**（versionCode 445）
 - 最低 Android：24；作用域：`com.cainiao.wireless`
+
+## 0.3.2 做了什么
+
+### 「我的」页面按 group 精确净化
+
+「我的」整页是 DX 动态渲染的一个 JSONArray，每个元素是一个 group（`group_id` / `group_type` /
+`group_title` + `template` / `materialContentMapper`），运营位全在服务端下发，代码里既没有
+"热门活动" 字符串也没有固定类名，所以只能按 group 字段过滤：
+
+- `mineRemoveTitles=热门活动`：`group_title` 含该词就整组删（标题可能嵌在
+  `materialContentMapper` / `template` 里，所以同时做字段匹配和原始 JSON 兜底匹配）
+- `mineRemoveGroups=`：按 `group_id` 精确删，填菜鸟下发的真实 id
+- `mineRemoveTypes=ad,banner,promotion,promo,ads,advert`：`group_type` 按分隔符切 token 精确匹配
+
+`group_type` 特意没有用子串匹配——`head` 结尾也是 `ad`，子串匹配会把页头整组砍掉，这个坑在
+0.3.2 开发时踩过。另外 `entertainment`（休闲娱乐）和 `bottom_place_holder`（底部 banner）
+继续沿用原来的规则。
+
+### 分组结构 dump
+
+第一次渲染「我的」时会把这些内容写到：
+
+```
+/sdcard/Android/data/com.cainiao.wireless/files/mine_page.json
+```
+
+同时往日志（tag `FuckCainiao`）打一行 `id=… type=… title=… template=…` 清单。如果某个运营位
+标题不在 `mineRemoveTitles` 里、类型也不带 ad/banner，就从这份 dump 里找到它的 `group_id`，
+填进 `mineRemoveGroups` 即可精确删除。dump 开关：`mineDump=true`。
 
 ## 0.3.1 做了什么
 
@@ -103,6 +132,18 @@ floatBanner=hide
 
 # 「我的」页面净化 + 关于入口
 mine=true
+
+# 整组删掉的 group 标题关键词
+mineRemoveTitles=热门活动
+
+# 整组删掉的 group_id（逗号分隔）
+mineRemoveGroups=
+
+# group_type 命中这些 token 就删
+mineRemoveTypes=ad,banner,promotion,promo,ads,advert
+
+# 把「我的」页 group 结构 dump 到 files/mine_page.json
+mineDump=true
 
 # 物流详情广告位
 ads=true

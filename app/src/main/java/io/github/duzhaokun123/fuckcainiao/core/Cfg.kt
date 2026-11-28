@@ -56,6 +56,18 @@ object Cfg {
         # 「我的」页面净化 + 关于入口
         mine=true
 
+        # 我的页里要整组删掉的分组标题关键词（逗号分隔）
+        mineRemoveTitles=热门活动
+
+        # 要整组删掉的分组 group_id（逗号分隔，留空表示不按 id 删）
+        mineRemoveGroups=
+
+        # group_type 含这些词就整组删掉（广告/运营位）
+        mineRemoveTypes=ad,banner,promotion,promo,ads
+
+        # 首次渲染时把整页 group 结构 dump 到 files/mine_page.json，便于确认运营位真实 id
+        mineDump=true
+
         # 物流详情页广告位
         ads=true
 
@@ -108,7 +120,10 @@ object Cfg {
     fun int(key: String, def: Int): Int = props.getProperty(key)?.trim()?.toIntOrNull() ?: def
 
     fun snapshot(): String {
-        val keys = listOf("log", "feeds", "header", "sections", "navTabs", "floatBanner", "mine", "ads", "splash")
+        val keys = listOf(
+            "log", "feeds", "header", "sections", "navTabs", "floatBanner",
+            "mine", "mineRemoveTitles", "mineRemoveGroups", "mineRemoveTypes", "ads", "splash"
+        )
         return keys.joinToString("\n") { "$it = ${str(it, "(默认)")}" }
     }
 }
