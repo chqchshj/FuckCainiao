@@ -191,6 +191,20 @@ https://modules.lsposed.org/module/io.github.chqchshj.fuckcainiao/
 - Release 必须带 APK 资产，命名 `FuckCainiao_release_v<versionName>.apk`
 - 同步在 3 个工作日内生效
 
+发一个新版本：
+
+```bash
+./gradlew assembleRelease
+cp app/build/outputs/apk/release/app-release.apk /tmp/FuckCainiao_release_v<版本号>.apk
+gh release create "<versionCode>-<versionName>" \
+  -R Xposed-Modules-Repo/io.github.chqchshj.fuckcainiao \
+  --title "<versionName>" --notes-file <更新说明> \
+  /tmp/FuckCainiao_release_v<版本号>.apk
+```
+
+**注意**：模块的显示名取自这个仓库的 description，而 `maintain` 权限改不了它（REST API 直接 404），
+必须在浏览器里手动改：仓库页右上 About ⚙ → Description。改了之后才会出现在 LSPosed 的模块列表里。
+
 ## 配置
 
 模块没有界面，配置写在菜鸟的可写目录，改完**强制停止菜鸟**再打开即可生效：
