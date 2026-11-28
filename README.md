@@ -9,6 +9,13 @@
 - 对齐样本：菜鸟 **8.11.1125**（versionCode 479，Redmi K90 / Android 17 实机验证）
 - 最低 Android：24；作用域：`com.cainiao.wireless`
 
+| 版本 | 菜鸟版本 | 内容 |
+|:--|:--|:--|
+| 0.3.4 | 8.11.1125 | 「我的」H5 页去掉热门活动与横幅广告（WebView JS 注入） |
+| 0.3.2 | 8.10.904 | 「我的」DX 页按 group 过滤（8.11 已改 H5，此逻辑保留给其它 DX 页面） |
+| 0.3.1 | 8.10.904 | 恢复「我的」Tab，Tab 过滤改为按 key |
+| 0.3.0 | 8.10.904 | 修复上滑死区、hook 框架重构、运行配置、目标校验脚本 |
+
 ## 0.3.4 做了什么
 
 ### 发现：「我的」不是原生页面，是 H5
@@ -234,20 +241,67 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 签名用 debug key（`signingConfig = debug`），自用足够；要发布请自己换 keystore。
 
-## 适配新版菜鸟
+## 仓库结构
 
-菜鸟每次改版最容易变的是类名。仓库里带了一个校验脚本：
-
-```bash
-# 1. 拉样本（APKPure 搜索 com.cainiao.wireless 即可）
-# 2. 反编译
-JAVA_OPTS="-Xmx10g" jadx -j 8 --no-res -d samples/cainiao_src samples/<apk>
-# 3. 核对 hook 目标
-python3 tools/check_targets.py samples/cainiao_src/sources
+```
+app/src/main/java/io/github/duzhaokun123/fuckcainiao/
+├── XposedInit.kt          入口：Application.onCreate 之后统一装 hook
+├── AboutEntry.kt          「我的 → 关于 FuckCainiao」弹窗（含 hook 状态与配置）
+├── core/
+│   ├── Cfg.kt             运行配置（fuckcainiao.conf）
+│   ├── Hooks.kt           feature 级容错与安装结果统计
+│   └── Logx.kt            日志（logcat + LSPosed）
+└── features/
+    ├── HomeTabs.kt        底部导航（按 key 过滤，保留 首页/我的）
+    ├── Feeds.kt           首页猜你喜欢（摘掉 footer，修上滑死区）
+    ├── Header.kt          首页顶部区域
+    ├── PackageList.kt     包裹列表 / 时间轴 / 悬浮 banner
+    ├── Sections.kt        CubeX 页面数据
+    ├── Mine.kt            DX 页面 group 过滤（其它 CubeX 页仍生效）
+    ├── H5Clean.kt         H5 页面净化脚本注入（「我的」= profile 页）
+    ├── Logistics.kt       物流详情广告位
+    ├── Splash.kt          启动页 / 开屏
+    └── WebProbe.kt        H5 结构探针（webProbe=true 才装，调试用）
+tools/check_targets.py     反编译产物上的 hook 目标校验
+.github/workflows/build.yml CI：assembleRelease + 产物上传
 ```
 
-输出里 `MISS` 的项就是这版菜鸟已经找不到的类/方法，按名字在反编译结果里搜新的实现即可。
-新增 hook 目标时同步更新 `tools/check_targets.py` 里的 `TARGETS`。
+仓库里**不存**样本 APK 和反编译产物（`samples/` 已 gitignore），它们按下面流程随时可重建。
+
+## 维护一套流程
+
+菜鸟改版后按这个顺序走一遍即可，不需要重新摸索：
+
+```bash
+# 1. 取当前版本 APK（手机已连 adb 时最省事，拿到的一定是用户在用的版本）
+adb shell pm path com.cainiao.wireless
+adb pull /data/app/.../base.apk samples/cainiao_<version>.apk
+
+# 2. 反编译
+JAVA_OPTS="-Xmx10g" jadx -j 8 --no-res -d samples/src_<version> samples/cainiao_<version>.apk
+
+# 3. 校验 hook 目标是否还在
+python3 tools/check_targets.py samples/src_<version>/sources
+
+# 4. 新建样本后，把新目标补进 tools/check_targets.py 的 TARGETS
+```
+
+已经变过的位置怎么继续查：
+
+```bash
+# 看模块在真机上装了哪些 hook、哪些没挂上
+adb logcat -s FuckCainiao:*
+
+# 看 Native 页面结构（当前页所有控件 + resource-id）
+adb shell uiautomator dump /sdcard/ui.xml && adb shell cat /sdcard/ui.xml
+
+# 看 H5 页面结构（「我的」这类 WindVane 页面）
+#   配置里 webProbe=true → 日志里会打 webOutline: {...}（区块树 / class / 位置 / 文字）
+#   再按结果改 mineH5Titles / mineH5Selectors
+```
+
+真机调试时最有用的一条：`adb logcat -s FuckCainiao:*` 会打印
+`install done: N/M` 和每个 feature 的 ✔/✘，直接看出是哪个类改名了。
 
 ## 致谢
 
