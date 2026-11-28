@@ -1,13 +1,13 @@
-package io.github.duzhaokun123.fuckcainiao.features
+package io.github.chqchshj.fuckcainiao.features
 
 import com.github.kyuubiran.ezxhelper.utils.findMethod
 import com.github.kyuubiran.ezxhelper.utils.hookAfter
 import com.github.kyuubiran.ezxhelper.utils.invokeMethodAutoAs
 import com.github.kyuubiran.ezxhelper.utils.loadClassOrNull
 import com.github.kyuubiran.ezxhelper.utils.paramCount
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
 
 /**
  * 首页顶部区域（HomeHeaderSection）净化。

@@ -1,4 +1,4 @@
-package io.github.duzhaokun123.fuckcainiao.core
+package io.github.chqchshj.fuckcainiao.core
 
 /**
  * hook 注册框架。

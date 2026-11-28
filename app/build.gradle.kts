@@ -1,17 +1,39 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
 }
 
+// 发布签名信息放在 keystore.properties（随仓库提供，仅用于本模块）。
+// 找不到时退回 debug 签名，方便别人直接编译调试。
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.isFile) f.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystoreProps.getProperty("storeFile")?.let { rootProject.file(it).isFile } == true
+
 android {
-    namespace = "io.github.duzhaokun123.fuckcainiao"
+    namespace = "io.github.chqchshj.fuckcainiao"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.duzhaokun123.fuckcainiao"
+        applicationId = "io.github.chqchshj.fuckcainiao"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.3.4"
+        // 独立包名从 1.0.0 起编号（旧包 io.github.duzhaokun123.fuckcainiao 的 0.3.x 不再沿用）
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -22,7 +44,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
     buildFeatures {
@@ -46,5 +72,4 @@ kotlin {
 dependencies {
     compileOnly(libs.xposed.api)
     implementation(libs.ezXHelper)
-
 }

@@ -1,13 +1,13 @@
-package io.github.duzhaokun123.fuckcainiao.features
+package io.github.chqchshj.fuckcainiao.features
 
 import android.app.Activity
 import com.github.kyuubiran.ezxhelper.utils.findAllMethods
 import com.github.kyuubiran.ezxhelper.utils.hookBefore
 import com.github.kyuubiran.ezxhelper.utils.hookReturnConstant
 import com.github.kyuubiran.ezxhelper.utils.loadClassOrNull
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
 
 /** 启动页与开屏广告 */
 object SplashFeature {

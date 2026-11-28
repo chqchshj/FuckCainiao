@@ -1,4 +1,4 @@
-package io.github.duzhaokun123.fuckcainiao
+package io.github.chqchshj.fuckcainiao
 
 import android.app.Application
 import com.github.kyuubiran.ezxhelper.init.EzXHelperInit
@@ -8,19 +8,19 @@ import com.github.kyuubiran.ezxhelper.utils.loadClass
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.callbacks.XC_LoadPackage
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
-import io.github.duzhaokun123.fuckcainiao.features.FeedsFeature
-import io.github.duzhaokun123.fuckcainiao.features.HeaderFeature
-import io.github.duzhaokun123.fuckcainiao.features.H5CleanFeature
-import io.github.duzhaokun123.fuckcainiao.features.HomeTabsFeature
-import io.github.duzhaokun123.fuckcainiao.features.LogisticsFeature
-import io.github.duzhaokun123.fuckcainiao.features.MineFeature
-import io.github.duzhaokun123.fuckcainiao.features.PackageListFeature
-import io.github.duzhaokun123.fuckcainiao.features.SectionsFeature
-import io.github.duzhaokun123.fuckcainiao.features.SplashFeature
-import io.github.duzhaokun123.fuckcainiao.features.WebProbeFeature
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.features.FeedsFeature
+import io.github.chqchshj.fuckcainiao.features.HeaderFeature
+import io.github.chqchshj.fuckcainiao.features.H5CleanFeature
+import io.github.chqchshj.fuckcainiao.features.HomeTabsFeature
+import io.github.chqchshj.fuckcainiao.features.LogisticsFeature
+import io.github.chqchshj.fuckcainiao.features.MineFeature
+import io.github.chqchshj.fuckcainiao.features.PackageListFeature
+import io.github.chqchshj.fuckcainiao.features.SectionsFeature
+import io.github.chqchshj.fuckcainiao.features.SplashFeature
+import io.github.chqchshj.fuckcainiao.features.WebProbeFeature
 
 class XposedInit : IXposedHookLoadPackage, IXposedHookZygoteInit {
 

@@ -23,9 +23,10 @@ misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
 
-# Keystore files
+# Keystore files（signing/ 下的模块发布密钥需要随仓库提供）
 *.jks
 *.keystore
+!signing/fuckcainiao-release.jks
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json

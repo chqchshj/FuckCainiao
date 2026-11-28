@@ -1,14 +1,14 @@
-package io.github.duzhaokun123.fuckcainiao.features
+package io.github.chqchshj.fuckcainiao.features
 
 import android.app.AndroidAppHelper
 import com.github.kyuubiran.ezxhelper.utils.findAllMethods
 import com.github.kyuubiran.ezxhelper.utils.hookBefore
 import com.github.kyuubiran.ezxhelper.utils.invokeMethodAutoAs
 import com.github.kyuubiran.ezxhelper.utils.loadClass
-import io.github.duzhaokun123.fuckcainiao.AboutEntry
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.AboutEntry
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
 import java.io.File
 
 /**

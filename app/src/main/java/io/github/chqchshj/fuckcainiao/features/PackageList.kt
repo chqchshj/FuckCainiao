@@ -1,4 +1,4 @@
-package io.github.duzhaokun123.fuckcainiao.features
+package io.github.chqchshj.fuckcainiao.features
 
 import com.github.kyuubiran.ezxhelper.utils.findField
 import com.github.kyuubiran.ezxhelper.utils.findMethod
@@ -6,9 +6,9 @@ import com.github.kyuubiran.ezxhelper.utils.getObjectOrNull
 import com.github.kyuubiran.ezxhelper.utils.hookBefore
 import com.github.kyuubiran.ezxhelper.utils.loadClassOrNull
 import com.github.kyuubiran.ezxhelper.utils.paramCount
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
 
 /** 首页包裹列表 / 时间轴 / 引导广告位 */
 object PackageListFeature {

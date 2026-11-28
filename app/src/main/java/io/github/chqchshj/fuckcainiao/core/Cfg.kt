@@ -1,4 +1,4 @@
-package io.github.duzhaokun123.fuckcainiao.core
+package io.github.chqchshj.fuckcainiao.core
 
 import android.app.AndroidAppHelper
 import java.io.File

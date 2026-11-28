@@ -12,7 +12,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="优化菜鸟界面" />
+            android:value="菜鸟界面净化：去开屏 / 推荐流 / 广告位，精简底部导航，保留「我的」并清掉热门活动与横幅" />
         <meta-data
             android:name="xposedminversion"
             android:value="53" />

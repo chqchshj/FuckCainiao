@@ -1,11 +1,11 @@
-package io.github.duzhaokun123.fuckcainiao.features
+package io.github.chqchshj.fuckcainiao.features
 
 import com.github.kyuubiran.ezxhelper.utils.findMethod
 import com.github.kyuubiran.ezxhelper.utils.hookBefore
 import com.github.kyuubiran.ezxhelper.utils.loadClassOrNull
 import com.github.kyuubiran.ezxhelper.utils.paramCount
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
 
 /**
  * CubeX 动态渲染的页面（CubeXLinearLayoutFragment 系列，如部分「我的 / 驿站」子页）：

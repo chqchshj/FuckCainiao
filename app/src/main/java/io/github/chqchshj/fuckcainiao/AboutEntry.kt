@@ -1,4 +1,4 @@
-package io.github.duzhaokun123.fuckcainiao
+package io.github.chqchshj.fuckcainiao
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -6,9 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import com.github.kyuubiran.ezxhelper.utils.findAllMethods
 import com.github.kyuubiran.ezxhelper.utils.hookBefore
-import io.github.duzhaokun123.fuckcainiao.core.Cfg
-import io.github.duzhaokun123.fuckcainiao.core.Hooks
-import io.github.duzhaokun123.fuckcainiao.core.Logx
+import io.github.chqchshj.fuckcainiao.core.Cfg
+import io.github.chqchshj.fuckcainiao.core.Hooks
+import io.github.chqchshj.fuckcainiao.core.Logx
 
 /**
  * 「我的 → 关于 FuckCainiao」入口。

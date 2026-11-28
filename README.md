@@ -5,9 +5,15 @@
 本仓库是 [duzhaokun123/FuckCainiao](https://github.com/duzhaokun123/FuckCainiao) 的维护分支（fork）。
 上游从 0.2.1（菜鸟 8.10.825）之后没有继续跟进，这里按当前菜鸟版本重新对齐并修掉了若干布局问题。
 
-- 当前版本：**0.3.4**（versionCode 14）
+- 包名：`io.github.chqchshj.fuckcainiao`（独立发布包，与上游 `io.github.duzhaokun123.fuckcainiao` 不冲突）
+- 当前版本：**1.0.0**（versionCode 1）
 - 对齐样本：菜鸟 **8.11.1125**（versionCode 479，Redmi K90 / Android 17 实机验证）
 - 最低 Android：24；作用域：`com.cainiao.wireless`
+
+> **换包名说明**：0.3.x 沿用的是上游包名，那个包名在 LSPosed 仓库里属于上游，只能显示上游的 0.2.0。
+> 为了让这个维护版能独立出现在 LSPosed 模块仓库、也方便别人装，从 1.0.0 起改用
+> `io.github.chqchshj.fuckcainiao`，签名也换成本仓库的发布密钥。**升级时请先卸载旧的
+> `io.github.duzhaokun123.fuckcainiao`**（两者同时启用会对同一个 App 重复 hook）。
 
 | 版本 | 菜鸟版本 | 内容 |
 |:--|:--|:--|
@@ -167,6 +173,24 @@ CNNestedScrollParent2Layout
   弹窗里额外显示各 feature 的安装状态和当前配置，出问题截图即可定位。
 - 启动页、物流详情广告位、时间轴角标、底部悬浮 banner 等原有行为保留。
 
+## 在 LSPosed 里安装
+
+模块已提交到 LSPosed 官方模块仓库：
+
+```
+https://modules.lsposed.org/module/io.github.chqchshj.fuckcainiao/
+```
+
+对应的仓库是 `Xposed-Modules-Repo/io.github.chqchshj.fuckcainiao`（该仓库只放 `SUMMARY` / `README.md` /
+`SOURCE_URL` 和发布产物，不放源码）。在 LSPosed 管理器里点「仓库」搜索 `FuckCainiao` 即可安装，
+或者直接下本仓库 Release 里的 APK。
+
+发版规则（仓库同步脚本认的格式）：
+
+- Release tag：`[versionCode]-[versionName]`，例如 `1-1.0.0`
+- Release 必须带 APK 资产，命名 `FuckCainiao_release_v<versionName>.apk`
+- 同步在 3 个工作日内生效
+
 ## 配置
 
 模块没有界面，配置写在菜鸟的可写目录，改完**强制停止菜鸟**再打开即可生效：
@@ -239,7 +263,8 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 # 产物：app/build/outputs/apk/release/app-release.apk
 ```
 
-签名用 debug key（`signingConfig = debug`），自用足够；要发布请自己换 keystore。
+发布签名在 `signing/fuckcainiao-release.jks`，口令写在 `keystore.properties`（公开密钥，仅用于本模块；
+缺失时自动退回 debug 签名，方便别人直接编译）。证书 SHA-256：`62:24:0E:...:EB:C9`。
 
 ## 仓库结构
 
