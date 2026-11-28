@@ -13,12 +13,14 @@ import io.github.duzhaokun123.fuckcainiao.core.Hooks
 import io.github.duzhaokun123.fuckcainiao.core.Logx
 import io.github.duzhaokun123.fuckcainiao.features.FeedsFeature
 import io.github.duzhaokun123.fuckcainiao.features.HeaderFeature
+import io.github.duzhaokun123.fuckcainiao.features.H5CleanFeature
 import io.github.duzhaokun123.fuckcainiao.features.HomeTabsFeature
 import io.github.duzhaokun123.fuckcainiao.features.LogisticsFeature
 import io.github.duzhaokun123.fuckcainiao.features.MineFeature
 import io.github.duzhaokun123.fuckcainiao.features.PackageListFeature
 import io.github.duzhaokun123.fuckcainiao.features.SectionsFeature
 import io.github.duzhaokun123.fuckcainiao.features.SplashFeature
+import io.github.duzhaokun123.fuckcainiao.features.WebProbeFeature
 
 class XposedInit : IXposedHookLoadPackage, IXposedHookZygoteInit {
 
@@ -58,8 +60,10 @@ class XposedInit : IXposedHookLoadPackage, IXposedHookZygoteInit {
         PackageListFeature.install()
         SectionsFeature.install()
         MineFeature.install()
+        H5CleanFeature.install()
         LogisticsFeature.install()
         SplashFeature.install()
+        WebProbeFeature.install()
         AboutEntry.install()
 
         Logx.i("install done: ${Hooks.okCount()}/${Hooks.totalCount()}\n${Hooks.report()}")

@@ -68,6 +68,16 @@ object Cfg {
         # 首次渲染时把整页 group 结构 dump 到 files/mine_page.json，便于确认运营位真实 id
         mineDump=true
 
+        # H5 页面净化（我的 = page.cainiao.com/cn-app-web/profile）
+        mineH5=true
+        # 按标题删整块（命中标题文字，删它所在的那一段）
+        mineH5Titles=热门活动
+        # 按 CSS 选择器删（限定在页面内容容器内）
+        mineH5Selectors=.adm-swiper-horizontal
+
+        # UC WebView DOM 探针：把 H5 页面里命中的节点链与父容器 HTML 打到日志（调试用）
+        webProbe=false
+
         # 物流详情页广告位
         ads=true
 
@@ -122,7 +132,8 @@ object Cfg {
     fun snapshot(): String {
         val keys = listOf(
             "log", "feeds", "header", "sections", "navTabs", "floatBanner",
-            "mine", "mineRemoveTitles", "mineRemoveGroups", "mineRemoveTypes", "ads", "splash"
+            "mine", "mineRemoveTitles", "mineRemoveGroups", "mineRemoveTypes",
+            "mineH5", "mineH5Titles", "mineH5Selectors", "ads", "splash", "webProbe"
         )
         return keys.joinToString("\n") { "$it = ${str(it, "(默认)")}" }
     }

@@ -10,8 +10,8 @@ android {
         applicationId = "io.github.duzhaokun123.fuckcainiao"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.3.2"
+        versionCode = 14
+        versionName = "0.3.4"
     }
 
     buildTypes {

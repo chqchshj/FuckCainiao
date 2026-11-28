@@ -5,9 +5,66 @@
 本仓库是 [duzhaokun123/FuckCainiao](https://github.com/duzhaokun123/FuckCainiao) 的维护分支（fork）。
 上游从 0.2.1（菜鸟 8.10.825）之后没有继续跟进，这里按当前菜鸟版本重新对齐并修掉了若干布局问题。
 
-- 当前版本：**0.3.2**（versionCode 12）
-- 对齐样本：菜鸟 **8.10.904**（versionCode 445）
+- 当前版本：**0.3.4**（versionCode 14）
+- 对齐样本：菜鸟 **8.11.1125**（versionCode 479，Redmi K90 / Android 17 实机验证）
 - 最低 Android：24；作用域：`com.cainiao.wireless`
+
+## 0.3.4 做了什么
+
+### 发现：「我的」不是原生页面，是 H5
+
+用 adb 连真机（8.11.1125）一看，底部 Tab 的 key 是 `personal_center_h5`，点进去是
+`com.uc.webview.export.WebView`（WindVane + UC 内核），页面来自：
+
+```
+https://page.cainiao.com/cn-app-web/profile/index.html?...&source=tab4
+```
+
+React + antd-mobile 渲染，服务端配置驱动。所以 0.3.2 那套按 DX group 过滤的逻辑根本不会触发
+（`DXRecyclerViewAdapter.setData` 在这个页面不调用），热门活动当然还在。
+
+### DOM 实测结构（1280×2772）
+
+```
+.adm-pull-to-refresh-content
+  ├─ [0] 头部（头像 / 常用驿站）                        h≈115
+  └─ [1] 内容容器                                       h≈919
+        ├─ [1.0] 顶部横幅（领话费 / 升级领券）
+        ├─ [1.1] 裹酱积分 · 超时享 · 红包卡券 · 寄件优惠
+        ├─ [1.2] 常用功能
+        ├─ [1.3] 我的钱包 · 绿色回收
+        ├─ [1.4] 我的订单
+        ├─ [1.5] 热门活动                                 h≈254  ← 删
+        └─ [1.6] .adm-swiper.adm-swiper-horizontal         h≈84   ← 热门活动下面的广告
+```
+
+### 做法
+
+往 UC WebView 注入一段 JS，在 `renderNavigationTabs` 之后的页面里运行：
+
+- 找文字以 `热门活动` 开头的叶子节点，向上走到内容是容器的直接子节点（也就是 `[1.5]` 那一段），
+  `display: none`
+- 内容容器内命中 `.adm-swiper-horizontal` 的节点（`[1.6]` 那条横幅广告）一并 `display: none`
+- 挂 `MutationObserver`（childList + subtree，120ms 防抖），Tab 来回切、下拉刷新、React 重新
+  commit 都会重新套一遍，不会长回来
+
+**为什么用 `display:none` 而不是 `remove()`**：页面是 React 渲染的，直接从 DOM 删节点会让
+React 在后续 commit 时找不到它管理的节点而抛错/白屏。`display:none` 既塌陷布局，又保持
+virtual DOM 完整。这个取舍是在真机上验证过的。
+
+配置：
+
+```properties
+mineH5=true
+mineH5Titles=热门活动
+mineH5Selectors=.adm-swiper-horizontal
+```
+
+### 顺带留了个 DOM 探针
+
+`webProbe=true` 会往 UC WebView 注入结构探测脚本，把页面区块树（层级 / class / 位置 / 文字）
+打到日志（tag `FuckCainiao`）。下次「我的」又改版，先开探针 dump 一遍，再改
+`mineH5Titles` / `mineH5Selectors` 就行，不用重新逆向。
 
 ## 0.3.2 做了什么
 
@@ -36,7 +93,12 @@
 
 同时往日志（tag `FuckCainiao`）打一行 `id=… type=… title=… template=…` 清单。如果某个运营位
 标题不在 `mineRemoveTitles` 里、类型也不带 ad/banner，就从这份 dump 里找到它的 `group_id`，
-填进 `mineRemoveGroups` 即可精确删除。dump 开关：`mineDump=true`。
+填进 `mineRemoveGroups` 即可精确删除。dump 开关：`mineDump=true
+
+# H5 页面净化（我的 = page.cainiao.com/cn-app-web/profile）
+mineH5=true
+mineH5Titles=热门活动
+mineH5Selectors=.adm-swiper-horizontal`。
 
 ## 0.3.1 做了什么
 
@@ -144,6 +206,11 @@ mineRemoveTypes=ad,banner,promotion,promo,ads,advert
 
 # 把「我的」页 group 结构 dump 到 files/mine_page.json
 mineDump=true
+
+# H5 页面净化（我的 = page.cainiao.com/cn-app-web/profile）
+mineH5=true
+mineH5Titles=热门活动
+mineH5Selectors=.adm-swiper-horizontal
 
 # 物流详情广告位
 ads=true
