@@ -42,10 +42,12 @@ object Cfg {
         #   keep  = 不动
         sections=first
 
-        # 底部导航 Tab
-        #   hide = 只保留第一个（首页）（旧版默认）
-        #   keep = 不动
-        navTabs=hide
+        # 底部导航 Tab（按 Tab 的 key 过滤，逗号分隔）
+        #   home,mine = 保留首页 + 我的（默认）
+        #   home      = 只留首页（旧版行为）
+        #   keep      = 全部保留
+        # 也可以直接写菜鸟的原始 key，例如 home,mine,im
+        navTabs=home,mine
 
         # 首页底部悬浮 banner
         #   hide / keep

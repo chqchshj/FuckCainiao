@@ -5,9 +5,26 @@
 本仓库是 [duzhaokun123/FuckCainiao](https://github.com/duzhaokun123/FuckCainiao) 的维护分支（fork）。
 上游从 0.2.1（菜鸟 8.10.825）之后没有继续跟进，这里按当前菜鸟版本重新对齐并修掉了若干布局问题。
 
-- 当前版本：**0.3.0**（versionCode 10）
+- 当前版本：**0.3.1**（versionCode 11）
 - 对齐样本：菜鸟 **8.10.904**（versionCode 445）
 - 最低 Android：24；作用域：`com.cainiao.wireless`
+
+## 0.3.1 做了什么
+
+### 恢复「我的」Tab，Tab 过滤改成按 key
+
+菜鸟的底部 Tab 不是写死在布局里的：`NavigationView.renderNavigationTabs(scene)` 每次从
+`NavigationTabDefaultConfig` / 服务端配置取 key 列表（`homepage`、`hudong`、`im`、`personal_center_h5`、
+`personal_center`、`all_packagelist`、`cainiao_score` …），再动态 `addView` 到 `ll_navigation_tab_layout`。
+
+旧版（以及 0.3.0）是 `getChildAt(1..n) → GONE`，纯按下标砍——菜鸟一换顺序就砍错，还把「我的」一起砍了。
+现在改成 hook `renderNavigationTabs` 之后按 key 过滤：
+
+- 保留 token：`home`（= `homepage*`）、`mine`（= `personal_center*` / `mine` / `my`）、`im`、`hudong`、`score`，也可以直接写菜鸟原始 key
+- 默认 `navTabs=home,mine`：首页 + 我的
+- 每次导航重建（`refreshNavigation*`）都会重新应用，不会刷新之后又变回去
+- 认不出「我的」的 key 时退回“保留最后一个 Tab”，不会两头都砍掉
+- 旧配置里的 `navTabs=hide` 按新默认（首页 + 我的）解释
 
 ## 0.3.0 做了什么
 
@@ -75,8 +92,11 @@ header=first
 # CubeX 页面：first / keep
 sections=first
 
-# 底部导航：hide=只留首页 / keep=不动
-navTabs=hide
+# 底部导航：按 key 过滤，逗号分隔
+#   home,mine = 首页 + 我的（默认）
+#   home      = 只留首页（旧版行为）
+#   keep      = 全部保留
+navTabs=home,mine
 
 # 底部悬浮 banner：hide / keep
 floatBanner=hide

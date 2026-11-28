@@ -32,6 +32,8 @@ TARGETS = {
         "setNeedHandleActionMoveEvent",
     ],
     "com.cainiao.wireless.widget.view.scroll.CNNestedScrollParent2Layout": ["setNestedItemView", "onNestedPreScroll"],
+    "com.cainiao.commonlibrary.navigation.NavigationView": ["renderNavigationTabs"],
+    "com.cainiao.commonlibrary.navigation.NavigationTabView": ["getKey"],
     "com.taobao.cainiao.logistic.response.model.LdAdsCommonEntity": [],
     "com.taobao.cainiao.logistic.ui.view.component.LogisticDetailBannerView": [],
     "com.taobao.cainiao.logistic.ui.view.component.LogisticDetailTANX_BannerView": [],
